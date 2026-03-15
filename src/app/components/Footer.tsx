@@ -1,16 +1,14 @@
+"use client";
+
 import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/all";
+import { ScrollTrigger } from "../lib/gsap-setup";
 import Content from "./Content";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function Footer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
-  // pin content when container enters viewport (works with scrollsmoother)
   useGSAP(() => {
     const container = containerRef.current;
     const sticky = stickyRef.current;

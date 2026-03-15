@@ -14,8 +14,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Orbis",
-  description: "Generated Gallery",
+  title: "Orbis — AI-Generated Concept Gallery",
+  description:
+    "Orbis is a concept-generated gallery born from the dialogue between human curiosity and machine creativity. Explore scroll-driven visual art.",
+  openGraph: {
+    title: "Orbis — AI-Generated Concept Gallery",
+    description:
+      "Explore scroll-driven visual art born from the dialogue between human curiosity and machine creativity.",
+    type: "website",
+    locale: "en_US",
+    siteName: "Orbis",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Orbis — AI-Generated Concept Gallery",
+    description:
+      "Explore scroll-driven visual art born from the dialogue between human curiosity and machine creativity.",
+  },
 };
 
 export default function RootLayout({

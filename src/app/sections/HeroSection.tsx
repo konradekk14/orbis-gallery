@@ -2,84 +2,79 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const IMAGES: { src: string; alt: string; priority?: boolean }[] = [
-  { src: "/images/red.webp", alt: "Hero", priority: true },
-  { src: "/images/red-orange.webp", alt: "Hero1" },
-  { src: "/images/yellow.webp", alt: "Hero3" },
-  { src: "/images/hotel.webp", alt: "Hero5" },
-  { src: "/images/car.webp", alt: "Hero6" },
-];
+import { gsap, prefersReducedMotion } from "../lib/gsap-setup";
+import { heroImages } from "../constants/gallery";
 
 export default function HeroSection() {
   const rootRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const imageWrapRef = useRef<HTMLDivElement>(null);
 
-  // gsap setup: initial states, intro, scroll expansion
   useGSAP(
     () => {
-      const ctx = gsap.context(() => {
-        const bg = bgRef.current;
-        const wrap = imageWrapRef.current;
+      const bg = bgRef.current;
+      const wrap = imageWrapRef.current;
 
-        // initial states
-        gsap.set(bg, {
-          scaleY: 0,
-          transformOrigin: "bottom center",
-          willChange: "transform",
-        });
-        gsap.set(wrap, { autoAlpha: 0 });
-
+      if (prefersReducedMotion()) {
+        gsap.set(bg, { scaleY: 1 });
+        gsap.set(wrap, { autoAlpha: 1 });
         const imgs = gsap.utils.toArray<HTMLElement>(".img");
-        gsap.set(imgs, {
-          transformOrigin: "50% 50%",
-          scale: 0,
-          autoAlpha: 1,
-          willChange: "transform, opacity",
+        imgs.forEach((el, i) => {
+          gsap.set(el, { scale: 1, autoAlpha: 1, zIndex: i + 1 });
         });
-        imgs.forEach((el, i) => gsap.set(el, { zIndex: i + 1 }));
+        return;
+      }
 
-        // intro timeline
-        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
-        tl.to(bg, { scaleY: 1, duration: 1.2 })
-          .to(wrap, { autoAlpha: 1, duration: 0.45 }, "-=0.5")
-          .to(
-            imgs,
-            {
-              scale: 1,
-              autoAlpha: 1,
-              duration: 0.6,
-              stagger: 0.12,
-              ease: "back.out(1.1)",
-              force3D: true,
-            },
-            "-=0.2"
-          );
+      // initial states
+      gsap.set(bg, {
+        scaleY: 0,
+        transformOrigin: "bottom center",
+        willChange: "transform",
+      });
+      gsap.set(wrap, { autoAlpha: 0 });
 
-        // scroll expansion
-        gsap.to(wrap, {
-          width: "100vw",
-          height: "100vh",
-          borderRadius: 0,
-          duration: 0.75,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-            pin: true,
+      const imgs = gsap.utils.toArray<HTMLElement>(".img");
+      gsap.set(imgs, {
+        transformOrigin: "50% 50%",
+        scale: 0,
+        autoAlpha: 1,
+        willChange: "transform, opacity",
+      });
+      imgs.forEach((el, i) => gsap.set(el, { zIndex: i + 1 }));
+
+      // intro timeline
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.to(bg, { scaleY: 1, duration: 1.2 })
+        .to(wrap, { autoAlpha: 1, duration: 0.45 }, "-=0.5")
+        .to(
+          imgs,
+          {
+            scale: 1,
+            autoAlpha: 1,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: "back.out(1.1)",
+            force3D: true,
           },
-        });
-      }, rootRef);
+          "-=0.2"
+        );
 
-      return () => ctx.revert();
+      // scroll expansion
+      gsap.to(wrap, {
+        width: "100vw",
+        height: "100vh",
+        borderRadius: 0,
+        duration: 0.75,
+        ease: "power1.inOut",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+          pin: true,
+        },
+      });
     },
     { scope: rootRef }
   );
@@ -103,7 +98,7 @@ export default function HeroSection() {
       >
         <div className="relative w-full" style={{ paddingTop: "62.5%" }}>
           {/* image stack */}
-          {IMAGES.map(({ src, alt, priority }, i) => (
+          {heroImages.map(({ src, alt, priority }, i) => (
             <div
               key={i}
               className="img absolute inset-0 origin-center scale-0 opacity-0"
@@ -112,6 +107,7 @@ export default function HeroSection() {
                 src={src}
                 alt={alt}
                 fill
+                sizes="(max-width: 768px) 90vw, 70vw"
                 className="object-cover"
                 priority={priority}
               />

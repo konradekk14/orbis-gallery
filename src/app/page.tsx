@@ -2,25 +2,26 @@
 
 import React from "react";
 import Navbar from "./components/Navbar";
-import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ScrollTrigger, ScrollSmoother } from "gsap/all";
+import { ScrollSmoother, prefersReducedMotion } from "./lib/gsap-setup";
 import HeroSection from "./sections/HeroSection";
 import DescriptionSection from "./sections/DescriptionSection";
 import GallerySection from "./sections/GallerySection";
 import Footer from "./components/Footer";
 
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
-
 const Home = () => {
   useGSAP(() => {
-    ScrollSmoother.create({
+    const reducedMotion = prefersReducedMotion();
+
+    const smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 2,
-      effects: true,
-      smoothTouch: 0.1,
+      smooth: reducedMotion ? 0 : 1.5,
+      effects: !reducedMotion,
+      smoothTouch: reducedMotion ? 0 : 0.1,
     });
+
+    return () => smoother.kill();
   }, []);
 
   return (

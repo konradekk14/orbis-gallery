@@ -1,6 +1,9 @@
+"use client";
+
 import { useRef } from "react";
+import Link from "next/link";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
+import { gsap, prefersReducedMotion } from "../lib/gsap-setup";
 
 const REVEAL_FROM = "polygon(0 0, 100% 0, 100% 0, 0 0)";
 const REVEAL_TO = "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)";
@@ -8,9 +11,14 @@ const REVEAL_TO = "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)";
 const Navbar = () => {
   const navRef = useRef<HTMLElement>(null);
 
-  // gsap: initial state + reveal animation
   useGSAP(() => {
     const el = navRef.current;
+
+    if (prefersReducedMotion()) {
+      gsap.set(el, { autoAlpha: 1 });
+      return;
+    }
+
     gsap.set(el, {
       autoAlpha: 1,
       clipPath: REVEAL_FROM,
@@ -30,18 +38,17 @@ const Navbar = () => {
     <nav
       ref={navRef}
       className="navbar fixed left-0 top-0 z-50 flex w-full flex-row items-center justify-between p-2 md:px-8 opacity-0 backdrop-blur-md"
+      aria-label="Main navigation"
     >
-      <div>
-        <h2 className="text-black/60">about</h2>
-      </div>
-      <div>
-        <h1 className="text-3xl font-medium text-black md:text-4xl lg:text-6xl">
-          orbis
-        </h1>
-      </div>
-      <div>
-        <h2 className="text-black/60">connect</h2>
-      </div>
+      <button className="text-black/80 hover:text-black transition-colors focus-ring">
+        about
+      </button>
+      <Link href="/" className="text-3xl font-medium text-black md:text-4xl lg:text-6xl focus-ring" aria-label="Orbis home">
+        orbis
+      </Link>
+      <button className="text-black/80 hover:text-black transition-colors focus-ring">
+        connect
+      </button>
     </nav>
   );
 };
